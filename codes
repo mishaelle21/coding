@@ -1,0 +1,130 @@
+const plants = [
+  {
+    id: 1,
+    name: 'Snake Plant',
+    category: 'Low Light',
+    price: 15,
+    image: '/assets/plants/snake-plant.jpg',
+  },
+  {
+    id: 2,
+    name: 'Peace Lily',
+    category: 'Flowering',
+    price: 18,
+    image: '/assets/plants/peace-lily.jpg',
+  },
+  {
+    id: 3,
+    name: 'Aloe Vera',
+    category: 'Succulents',
+    price: 12,
+    image: '/assets/plants/aloe-vera.jpg',
+  },
+  {
+    id: 4,
+    name: 'Spider Plant',
+    category: 'Low Light',
+    price: 14,
+    image: '/assets/plants/spider-plant.jpg',
+  },
+  {
+    id: 5,
+    name: 'Jade Plant',
+    category: 'Succulents',
+    price: 16,
+    image: '/assets/plants/jade-plant.jpg',
+  },
+  {
+    id: 6,
+    name: 'Anthurium',
+    category: 'Flowering',
+    price: 20,
+    image: '/assets/plants/anthurium.jpg',
+  },
+];
+
+export default plants;
+import React from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { addToCart } from '../redux/cartSlice';
+
+export default function PlantCard({ plant }) {
+  const dispatch = useDispatch();
+  const cartItems = useSelector((state) => state.cart.items);
+  const alreadyInCart = cartItems.some((item) => item.id === plant.id);
+
+  const handleAdd = () => {
+    dispatch(addToCart(plant));
+  };
+
+  return (
+    <div className="plant-card">
+      <img src={plant.image} alt={plant.name} width="150" />
+      <h3>{plant.name}</h3>
+      <p>${plant.price}</p>
+      <button onClick={handleAdd} disabled={alreadyInCart}>
+        {alreadyInCart ? 'Added' : 'Add to Cart'}
+      </button>
+    </div>
+  );
+}
+import React from 'react';
+import plants from '../data/plants';
+import PlantCard from '../components/PlantCard';
+import './ProductListing.css';
+
+export default function ProductListing() {
+  const categories = ['Low Light', 'Succulents', 'Flowering'];
+
+  return (
+    <div className="product-page">
+      <h2>Our Houseplants</h2>
+
+      {categories.map((cat) => (
+        <div key={cat} className="category-group">
+          <h3>{cat}</h3>
+          <div className="plant-grid">
+            {plants
+              .filter((plant) => plant.category === cat)
+              .map((plant) => (
+                <PlantCard key={plant.id} plant={plant} />
+              ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+.product-page {
+  padding: 20px;
+  text-align: center;
+}
+
+.category-group {
+  margin-bottom: 40px;
+}
+
+.plant-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.plant-card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+  width: 180px;
+  background-color: #f9f9f9;
+}
+
+.plant-card img {
+  border-radius: 8px;
+}
+
+.plant-card button {
+  margin-top: 10px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
